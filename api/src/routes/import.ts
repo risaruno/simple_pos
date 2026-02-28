@@ -45,6 +45,15 @@ function parsePercent(value: string | undefined): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function calculateSellPrice(buyPrice: number | null, marginPercent: number | null): number | null {
+  if (buyPrice == null || marginPercent == null) {
+    return null;
+  }
+
+  const computed = buyPrice * (1 + marginPercent / 100);
+  return Number(computed.toFixed(2));
+}
+
 router.post("/csv", async (request, response) => {
   const csvText = String(request.body?.csv ?? "");
 
@@ -62,6 +71,10 @@ router.post("/csv", async (request, response) => {
   const results: unknown[] = [];
 
   for (const row of rows) {
+    const buyPrice = parseMoney(row["Cost / Unit"]) ?? parseMoney(row["Purchase Cost / Box"]);
+    const marginPercent = parsePercent(row["Margin %"]);
+    const sellPrice = calculateSellPrice(buyPrice, marginPercent);
+
     const { data: productData, error: productError } = await supabaseAdmin.rpc(
       "upsert_product_with_names",
       {
@@ -73,9 +86,9 @@ router.post("/csv", async (request, response) => {
         p_net_weight: row["Net Weight"],
         p_storage_type: row["Storage Type"],
         p_origin_country: row["Origin Country"],
-        p_buy_price: parseMoney(row["Cost / Unit"]) ?? parseMoney(row["Purchase Cost / Box"]),
-        p_base_price: parseMoney(row["WH Retail Price / Unit"]),
-        p_margin_percent: parsePercent(row["Margin %"]),
+        p_buy_price: buyPrice,
+        p_base_price: sellPrice,
+        p_margin_percent: marginPercent,
         p_barcode: row.Barcode || null,
         p_hs_code: row["HS Code"] || null,
         p_remarks: row.Remarks || null,

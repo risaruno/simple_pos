@@ -12,7 +12,6 @@ const productPayloadSchema = z.object({
   storageType: z.string().min(1),
   originCountry: z.string().min(1),
   buyPrice: z.number().nonnegative().optional(),
-  basePrice: z.number().nonnegative().optional(),
   marginPercent: z.number().nonnegative().optional(),
   barcode: z.string().optional(),
   hsCode: z.string().optional(),
@@ -25,6 +24,15 @@ const productPayloadSchema = z.object({
 });
 
 const router = Router();
+
+function calculateSellPrice(buyPrice?: number, marginPercent?: number): number | null {
+  if (buyPrice == null || marginPercent == null) {
+    return null;
+  }
+
+  const computed = buyPrice * (1 + marginPercent / 100);
+  return Number(computed.toFixed(2));
+}
 
 router.get("/", async (_request, response) => {
   const { data, error } = await supabaseAdmin
@@ -49,6 +57,7 @@ router.post("/", async (request, response) => {
   }
 
   const payload = parsedPayload.data;
+  const sellPrice = calculateSellPrice(payload.buyPrice, payload.marginPercent);
   const { data, error } = await supabaseAdmin.rpc("upsert_product_with_names", {
     p_product_code: payload.productCode,
     p_category_name: payload.category,
@@ -59,7 +68,7 @@ router.post("/", async (request, response) => {
     p_storage_type: payload.storageType,
     p_origin_country: payload.originCountry,
     p_buy_price: payload.buyPrice ?? null,
-    p_base_price: payload.basePrice ?? null,
+    p_base_price: sellPrice,
     p_margin_percent: payload.marginPercent ?? null,
     p_barcode: payload.barcode ?? null,
     p_hs_code: payload.hsCode ?? null,

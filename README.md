@@ -25,6 +25,7 @@ Separated frontend and backend implementation using Next.js and Supabase.
    - `supabase/migrations/001_core.sql`
    - `supabase/migrations/002_inventory_pos.sql`
    - `supabase/migrations/003_product_pricing.sql`
+   - `supabase/migrations/004_margin_driven_sell_price.sql`
 
 4. Start backend API:
 

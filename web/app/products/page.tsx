@@ -15,7 +15,7 @@ type Product = {
   storage_type: string;
   origin_country: string;
   buy_price?: number | null;
-  base_price?: number | null;
+  sell_price?: number | null;
   margin_percent?: number | null;
   barcode?: string | null;
   hs_code?: string | null;
@@ -35,7 +35,6 @@ type ProductForm = {
   storageType: string;
   originCountry: string;
   buyPrice: string;
-  basePrice: string;
   marginPercent: string;
   barcode: string;
   hsCode: string;
@@ -55,7 +54,6 @@ const initialForm: ProductForm = {
   storageType: "Frozen",
   originCountry: "",
   buyPrice: "",
-  basePrice: "",
   marginPercent: "",
   barcode: "",
   hsCode: "",
@@ -132,7 +130,6 @@ export default function ProductsPage() {
           storageType: form.storageType,
           originCountry: form.originCountry,
           buyPrice: asNumber(form.buyPrice),
-          basePrice: asNumber(form.basePrice),
           marginPercent: asNumber(form.marginPercent),
           barcode: form.barcode || undefined,
           hsCode: form.hsCode || undefined,
@@ -173,7 +170,6 @@ export default function ProductsPage() {
       storageType: product.storage_type,
       originCountry: product.origin_country,
       buyPrice: product.buy_price != null ? String(product.buy_price) : "",
-      basePrice: product.base_price != null ? String(product.base_price) : "",
       marginPercent: product.margin_percent != null ? String(product.margin_percent) : "",
       barcode: product.barcode ?? "",
       hsCode: product.hs_code ?? "",
@@ -258,7 +254,7 @@ export default function ProductsPage() {
           </div>
           <div className="rounded-xl bg-slate-50 p-4">
             <p className="text-xs font-medium text-slate-500">With Pricing</p>
-            <p className="mt-1 text-2xl font-semibold text-slate-900">{products.filter((item) => item.base_price != null).length}</p>
+            <p className="mt-1 text-2xl font-semibold text-slate-900">{products.filter((item) => item.sell_price != null).length}</p>
           </div>
           <div className="rounded-xl bg-slate-50 p-4">
             <p className="text-xs font-medium text-slate-500">Average Margin</p>
@@ -288,7 +284,7 @@ export default function ProductsPage() {
                 <th className="px-3 py-2 text-left font-medium text-slate-600">Name</th>
                 <th className="px-3 py-2 text-left font-medium text-slate-600">Category</th>
                 <th className="px-3 py-2 text-left font-medium text-slate-600">Buy</th>
-                <th className="px-3 py-2 text-left font-medium text-slate-600">Base</th>
+                <th className="px-3 py-2 text-left font-medium text-slate-600">Sell</th>
                 <th className="px-3 py-2 text-left font-medium text-slate-600">Margin</th>
                 <th className="px-3 py-2 text-left font-medium text-slate-600">Actions</th>
               </tr>
@@ -300,7 +296,7 @@ export default function ProductsPage() {
                   <td className="px-3 py-2">{product.display_name}</td>
                   <td className="px-3 py-2">{product.category} / {product.sub_category}</td>
                   <td className="px-3 py-2">{product.buy_price != null ? product.buy_price.toFixed(2) : "-"}</td>
-                  <td className="px-3 py-2">{product.base_price != null ? product.base_price.toFixed(2) : "-"}</td>
+                  <td className="px-3 py-2">{product.sell_price != null ? product.sell_price.toFixed(2) : "-"}</td>
                   <td className="px-3 py-2">
                     {product.margin_percent != null ? (
                       <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">
@@ -348,7 +344,6 @@ export default function ProductsPage() {
           <input className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="Storage Type" value={form.storageType} onChange={(event) => setForm({ ...form, storageType: event.target.value })} />
           <input className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="Origin Country" value={form.originCountry} onChange={(event) => setForm({ ...form, originCountry: event.target.value })} />
           <input className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="Buy Price" value={form.buyPrice} onChange={(event) => setForm({ ...form, buyPrice: event.target.value })} />
-          <input className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="Base Price" value={form.basePrice} onChange={(event) => setForm({ ...form, basePrice: event.target.value })} />
           <input className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="Margin (%)" value={form.marginPercent} onChange={(event) => setForm({ ...form, marginPercent: event.target.value })} />
           <input className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="Barcode" value={form.barcode} onChange={(event) => setForm({ ...form, barcode: event.target.value })} />
           <input className="rounded-md border border-slate-300 px-3 py-2 text-sm" placeholder="Name KR" value={form.nameKr} onChange={(event) => setForm({ ...form, nameKr: event.target.value })} />
